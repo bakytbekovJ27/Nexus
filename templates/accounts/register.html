@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">✦</div>
+      <h1 class="auth-title">Создать аккаунт</h1>
+      <p class="auth-subtitle">Присоединяйтесь к сообществу Nexus</p>
+    </div>
+
+    <form method="post" action="{% url 'register' %}">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">{{ field.help_text }}</div>
+        {% endif %}
+        {% if field.errors %}
+        <div class="form-error">{{ field.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">
+        Зарегистрироваться
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

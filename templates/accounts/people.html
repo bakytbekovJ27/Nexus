@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Люди{% endblock %}
+{% block nav_people %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Люди</h1>
+  <p class="page-subtitle">Найдите интересных людей и подпишитесь</p>
+</div>
+
+{% for u in users %}
+<div class="user-card">
+  <a href="{% url 'profile' u.username %}">
+    <div class="avatar">
+      {% if u.profile_picture %}
+      <img src="{{ u.profile_picture.url }}" alt="">
+      {% else %}
+      {{ u.username|first|upper }}
+      {% endif %}
+    </div>
+  </a>
+  <div class="user-card-info">
+    <a href="{% url 'profile' u.username %}" class="user-card-name" style="display:block">
+      {{ u.get_full_name|default:u.username }}
+    </a>
+    <div class="user-card-handle">@{{ u.username }}</div>
+    {% if u.bio %}
+    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">{{ u.bio|truncatechars:70 }}</div>
+    {% endif %}
+    <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+      {{ u.get_followers_count }} подписчиков · {{ u.get_posts_count }} постов
+    </div>
+  </div>
+  <form method="post" action="{% url 'follow_toggle' u.username %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm {% if u.pk in following_ids %}btn-outline{% else %}btn-primary{% endif %}">
+      {% if u.pk in following_ids %}Отписаться{% else %}+ Подписаться{% endif %}
+    </button>
+  </form>
+</div>
+{% empty %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <div class="empty-title">Пока никого нет</div>
+  <p class="empty-text">Зарегистрируйтесь первыми!</p>
+</div>
+{% endfor %}
+{% endblock %}

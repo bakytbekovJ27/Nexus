@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Поиск{% endblock %}
+{% block nav_search %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Поиск</h1>
+</div>
+
+<form method="get" action="{% url 'search_users' %}">
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск пользователей..." autofocus>
+    <button type="submit" style="background:transparent;color:var(--text-muted);padding:8px 12px;border-radius:6px;font-size:13px;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Найти</button>
+  </div>
+</form>
+
+{% if query %}
+{% if users %}
+<div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">
+  Найдено: {{ users.count }} пользователей по «{{ query }}»
+</div>
+{% for u in users %}
+<a href="{% url 'profile' u.username %}" class="user-card" style="text-decoration:none">
+  <div class="avatar">
+    {% if u.profile_picture %}
+    <img src="{{ u.profile_picture.url }}" alt="">
+    {% else %}
+    {{ u.username|first|upper }}
+    {% endif %}
+  </div>
+  <div class="user-card-info">
+    <div class="user-card-name">{{ u.get_full_name|default:u.username }}</div>
+    <div class="user-card-handle">@{{ u.username }}</div>
+    {% if u.bio %}
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">{{ u.bio|truncatechars:60 }}</div>
+    {% endif %}
+  </div>
+  <span style="font-size:12px;color:var(--accent);">→</span>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🔍</div>
+  <div class="empty-title">Ничего не найдено</div>
+  <p class="empty-text">Попробуйте другой запрос</p>
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">✨</div>
+  <div class="empty-title">Найдите интересных людей</div>
+  <p class="empty-text">Введите имя или username для поиска</p>
+</div>
+{% endif %}
+{% endblock %}

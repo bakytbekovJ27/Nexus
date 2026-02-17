@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block nav_notifs %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Уведомления</h1>
+  <p class="page-subtitle">Всё, что произошло</p>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden">
+  {% if notifications %}
+  {% for notif in notifications %}
+  <a href="{{ notif.link }}" class="notif-item {% if not notif.read %}unread{% endif %}" style="display:flex;text-decoration:none">
+    <div class="notif-icon">
+      {% if notif.notification_type == 'like' %}❤️
+      {% elif notif.notification_type == 'comment' %}💬
+      {% elif notif.notification_type == 'follow' %}👤
+      {% elif notif.notification_type == 'friend_request' %}🤝
+      {% elif notif.notification_type == 'friend_accept' %}✅
+      {% else %}🔔{% endif %}
+    </div>
+    <div style="flex:1">
+      {% if notif.sender %}
+      <div class="notif-text">
+        <strong>{{ notif.sender.username }}</strong> {{ notif.message|slice:"notif.sender.username|length:" }}
+      </div>
+      {% else %}
+      <div class="notif-text">{{ notif.message }}</div>
+      {% endif %}
+      <div class="notif-time">{{ notif.created_at|timesince }} назад</div>
+    </div>
+    {% if not notif.read %}
+    <div style="width:8px;height:8px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:6px"></div>
+    {% endif %}
+  </a>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔔</div>
+    <div class="empty-title">Нет уведомлений</div>
+    <p class="empty-text">Когда кто-то отреагирует на ваши посты, вы увидите это здесь</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
